@@ -17,10 +17,11 @@ function cosineSimilarity(a: number[], b: number[]): number {
   return dotProduct / (magnitudeA * magnitudeB);
 }
 
-function blobToEmbedding(blob: Buffer): number[] {
+function blobToEmbedding(blob: Buffer | Uint8Array): number[] {
+  const buf = Buffer.from(blob);
   const embedding: number[] = [];
-  for (let i = 0; i < blob.length; i += 4) {
-    embedding.push(blob.readFloatLE(i));
+  for (let i = 0; i < buf.length; i += 4) {
+    embedding.push(buf.readFloatLE(i));
   }
   return embedding;
 }

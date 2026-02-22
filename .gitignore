@@ -1,8 +1,18 @@
 # Dependencies
 node_modules/
-.vercel
+bun.lock
+
+# Build output
 dist
 .xmcp
 xmcp-env.d.ts
+.vercel
+
+# Secrets
 .env
+
+# Generated
 *.db
+
+# Cloned docs source
+oat-library/

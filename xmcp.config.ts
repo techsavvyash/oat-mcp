@@ -9,10 +9,7 @@ const config: XmcpConfig = {
     resources: false,
   },
   bundler: (config) => {
-    // Exclude native modules from the bundle
-    config.externals = [
-      "better-sqlite3",
-    ];
+    config.externals = ["better-sqlite3"];
     return config;
   },
 };

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OAT MCP Server - Documentation</title>
+  <link rel="stylesheet" href="https://unpkg.com/@knadh/oat/oat.min.css">
+  <script src="https://unpkg.com/@knadh/oat/oat.min.js" defer></script>
+  <style>
+    :root {
+      --sidebar-width: 260px;
+    }
+    [data-sidebar] nav ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    [data-sidebar] nav ul li a {
+      display: block;
+      padding: 0.4em 0.8em;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    [data-sidebar] nav ul li a:hover {
+      background: var(--accent);
+    }
+    [data-sidebar] nav ul li a[aria-current="page"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .tool-card {
+      margin-bottom: 1.5rem;
+    }
+    .tool-card header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    pre {
+      overflow-x: auto;
+    }
+    .hero {
+      padding: 2rem 0 1rem;
+    }
+    section {
+      margin-bottom: 3rem;
+    }
+    section h2 {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .param-table td:first-child {
+      white-space: nowrap;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div data-sidebar-layout>
+    <aside data-sidebar>
+      <header>
+        <h3>OAT MCP</h3>
+        <p>v0.1.0</p>
+      </header>
+      <nav>
+        <details open>
+          <summary>Getting Started</summary>
+          <ul>
+            <li><a href="#overview" aria-current="page">Overview</a></li>
+            <li><a href="#installation">Installation</a></li>
+            <li><a href="#configuration">Configuration</a></li>
+          </ul>
+        </details>
+        <details open>
+          <summary>Tools</summary>
+          <ul>
+            <li><a href="#search-oat-docs">search_oat_docs</a></li>
+            <li><a href="#list-components">list_components</a></li>
+            <li><a href="#get-component-doc">get_component_doc</a></li>
+            <li><a href="#get-component-examples">get_component_examples</a></li>
+          </ul>
+        </details>
+        <details open>
+          <summary>Guides</summary>
+          <ul>
+            <li><a href="#claude-code">Adding to Claude Code</a></li>
+            <li><a href="#embeddings">Regenerating Embeddings</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+          </ul>
+        </details>
+      </nav>
+    </aside>
+
+    <main>
+      <nav data-topnav>
+        <button data-sidebar-toggle class="outline small">Menu</button>
+        <span><strong>OAT MCP Server</strong></span>
+        <a href="https://github.com/techsavvyash/oat-mcp" class="outline small" role="button">GitHub</a>
+      </nav>
+
+      <div class="container">
+        <!-- Hero -->
+        <section class="hero" id="overview">
+          <h1>OAT MCP Server</h1>
+          <p>An <a href="https://modelcontextprotocol.io/">MCP (Model Context Protocol)</a> server that gives AI assistants
+            searchable access to the <a href="https://github.com/knadh/oat">OAT UI</a> component library documentation.</p>
+
+          <div class="row" style="margin-top: 1.5rem;">
+            <div class="col-4">
+              <article class="card">
+                <header><h4>22 Components</h4></header>
+                <p>Full documentation for every OAT component &mdash; buttons, cards, grids, dialogs, and more.</p>
+              </article>
+            </div>
+            <div class="col-4">
+              <article class="card">
+                <header><h4>Semantic Search</h4></header>
+                <p>Gemini-powered vector search finds relevant docs by concept, not just keyword.</p>
+              </article>
+            </div>
+            <div class="col-4">
+              <article class="card">
+                <header><h4>Zero-Cost Lookups</h4></header>
+                <p>3 of 4 tools query SQLite directly &mdash; no API calls, instant results.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Installation -->
+        <section id="installation">
+          <h2>Installation</h2>
+
+          <h3>Prerequisites</h3>
+          <ul>
+            <li><a href="https://nodejs.org/">Node.js</a> &gt;= 20</li>
+            <li><a href="https://bun.sh/">Bun</a> (for embedding generation)</li>
+            <li>A <a href="https://aistudio.google.com/">Google AI Studio</a> API key (for embeddings &amp; semantic search)</li>
+          </ul>
+
+          <h3>Clone &amp; Install</h3>
+<pre><code>git clone https://github.com/techsavvyash/oat-mcp.git
+cd oat-mcp
+npm install
+
+# Clone the OAT library docs (needed for embedding generation)
+git clone https://github.com/knadh/oat.git oat-library</code></pre>
+
+          <h3>Generate Embeddings</h3>
+          <p>This processes all OAT markdown docs, chunks them by heading, generates Gemini embeddings,
+            and stores everything in <code>embeddings.db</code>:</p>
+<pre><code>npm run generate-embeddings</code></pre>
+
+          <div role="alert" data-variant="warning">
+            <strong>Note:</strong> The embedding script runs with Bun (for <code>bun:sqlite</code>).
+            Make sure Bun is installed and <code>GOOGLE_API_KEY</code> is set in your <code>.env</code>.
+          </div>
+        </section>
+
+        <!-- Configuration -->
+        <section id="configuration">
+          <h2>Configuration</h2>
+
+          <h3>Environment Variables</h3>
+          <p>Create a <code>.env</code> file in the project root:</p>
+<pre><code>GOOGLE_API_KEY=your_gemini_api_key_here</code></pre>
+
+          <h3>Build &amp; Run</h3>
+<pre><code># Development (hot reload)
+npm run dev
+
+# Production build
+npm run build
+
+# Start production server
+npm run start</code></pre>
+
+          <h3>Available Scripts</h3>
+          <table>
+            <thead>
+              <tr><th>Script</th><th>Command</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>dev</code></td><td><code>xmcp dev</code></td><td>Start dev server with hot reload</td></tr>
+              <tr><td><code>build</code></td><td><code>xmcp build</code></td><td>Production build via rspack</td></tr>
+              <tr><td><code>start</code></td><td><code>bun .xmcp/http.js</code></td><td>Start production HTTP server</td></tr>
+              <tr><td><code>generate-embeddings</code></td><td><code>bun run src/scripts/...</code></td><td>Rebuild the embeddings database</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Tools -->
+        <section id="tools">
+          <h2>Tools</h2>
+          <p>The server exposes 4 MCP tools. Three are free (SQLite-only), one uses the Gemini API.</p>
+
+          <table>
+            <thead>
+              <tr><th>Tool</th><th>Cost</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>search_oat_docs</code></td>
+                <td><span class="badge warning">API call</span></td>
+                <td>Semantic search over all documentation</td>
+              </tr>
+              <tr>
+                <td><code>list_components</code></td>
+                <td><span class="badge success">Free</span></td>
+                <td>List all available components</td>
+              </tr>
+              <tr>
+                <td><code>get_component_doc</code></td>
+                <td><span class="badge success">Free</span></td>
+                <td>Full documentation by component name</td>
+              </tr>
+              <tr>
+                <td><code>get_component_examples</code></td>
+                <td><span class="badge success">Free</span></td>
+                <td>Code examples by component name</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- search_oat_docs -->
+        <section id="search-oat-docs">
+          <h3>search_oat_docs</h3>
+          <p>Semantic search powered by Gemini embeddings and cosine similarity.
+            Use when you don't know the exact component name or want to search by concept.</p>
+
+          <table class="param-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>query</td><td>string</td><td><em>required</em></td><td>Search query (e.g. "responsive grid", "form validation")</td></tr>
+              <tr><td>limit</td><td>number</td><td>5</td><td>Max results (1-20)</td></tr>
+              <tr><td>componentType</td><td>enum</td><td>"all"</td><td>"component", "usage", "other", or "all"</td></tr>
+              <tr><td>minScore</td><td>number</td><td>60</td><td>Minimum relevance score (0-100)</td></tr>
+            </tbody>
+          </table>
+
+          <details>
+            <summary>Example response</summary>
+<pre><code>{
+  "query": "responsive grid layout",
+  "resultsCount": 2,
+  "results": [
+    {
+      "rank": 1,
+      "title": "Grid",
+      "file": "components/grid.md",
+      "type": "component",
+      "section": "Responsive columns",
+      "content": "## Responsive columns\n...",
+      "relevanceScore": 87
+    }
+  ]
+}</code></pre>
+          </details>
+        </section>
+
+        <!-- list_components -->
+        <section id="list-components">
+          <h3>list_components</h3>
+          <p>Zero-cost listing of all indexed components and documentation pages. Use to discover what's available.</p>
+
+          <table class="param-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>type</td><td>enum</td><td>"all"</td><td>"component", "usage", "other", or "all"</td></tr>
+            </tbody>
+          </table>
+
+          <details>
+            <summary>Example response</summary>
+<pre><code>{
+  "count": 25,
+  "components": [
+    { "title": "Button", "file": "components/button.md", "type": "component",
+      "description": "Button variants and sizes" },
+    { "title": "Card", "file": "components/card.md", "type": "component",
+      "description": "Card containers using the semantic article tag." },
+    ...
+  ]
+}</code></pre>
+          </details>
+        </section>
+
+        <!-- get_component_doc -->
+        <section id="get-component-doc">
+          <h3>get_component_doc</h3>
+          <p>Zero-cost full documentation retrieval by component name (case-insensitive).
+            Returns all chunks in order with section headings.</p>
+
+          <table class="param-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>componentName</td><td>string</td><td><em>required</em></td><td>e.g. "Button", "Grid", "Form elements"</td></tr>
+            </tbody>
+          </table>
+
+          <details>
+            <summary>Example response</summary>
+<pre><code>{
+  "title": "Button",
+  "file": "components/button.md",
+  "type": "component",
+  "description": "Button variants and sizes",
+  "sections": [
+    { "section": "Introduction", "content": "..." },
+    { "section": "Sizes", "content": "..." },
+    { "section": "Button group", "content": "..." }
+  ]
+}</code></pre>
+          </details>
+        </section>
+
+        <!-- get_component_examples -->
+        <section id="get-component-examples">
+          <h3>get_component_examples</h3>
+          <p>Zero-cost extraction of code snippets from a component's documentation.
+            Parses code fences and returns structured examples.</p>
+
+          <table class="param-table">
+            <thead>
+              <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>componentName</td><td>string</td><td><em>required</em></td><td>e.g. "Button", "Card", "Table"</td></tr>
+            </tbody>
+          </table>
+
+          <details>
+            <summary>Example response</summary>
+<pre><code>{
+  "componentName": "Button",
+  "examplesCount": 4,
+  "examples": [
+    { "language": "html", "code": "&lt;button&gt;Primary&lt;/button&gt;\n...", "context": "Variants" },
+    { "language": "html", "code": "&lt;button class=\"small\"&gt;Small&lt;/button&gt;\n...", "context": "Sizes" }
+  ]
+}</code></pre>
+          </details>
+        </section>
+
+        <!-- Claude Code -->
+        <section id="claude-code">
+          <h2>Adding to Claude Code</h2>
+
+          <h3>Via stdio (recommended)</h3>
+<pre><code>claude mcp add oat-ui-library -- npx xmcp start --stdio</code></pre>
+
+          <p>Or add to your Claude Code MCP config manually:</p>
+<pre><code>{
+  "mcpServers": {
+    "oat-ui-library": {
+      "command": "npx",
+      "args": ["xmcp", "start", "--stdio"],
+      "cwd": "/path/to/oat-mcp"
+    }
+  }
+}</code></pre>
+
+          <h3>Via HTTP</h3>
+          <p>Start the server, then point Claude Code to the HTTP endpoint:</p>
+<pre><code># Start the server
+npm run dev
+
+# The MCP endpoint is at:
+# http://127.0.0.1:3001/mcp</code></pre>
+        </section>
+
+        <!-- Embeddings -->
+        <section id="embeddings">
+          <h2>Regenerating Embeddings</h2>
+          <p>If the OAT library docs are updated, regenerate the embeddings database:</p>
+
+          <ol>
+            <li>
+              <p>Make sure <code>oat-library/</code> is up to date:</p>
+<pre><code>cd oat-library &amp;&amp; git pull &amp;&amp; cd ..</code></pre>
+            </li>
+            <li>
+              <p>Run the embedding generator:</p>
+<pre><code>npm run generate-embeddings</code></pre>
+            </li>
+            <li>
+              <p>Restart the MCP server to pick up the new database.</p>
+            </li>
+          </ol>
+
+          <div role="alert">
+            <strong>How it works:</strong> The script reads all markdown files from
+            <code>oat-library/docs/content/</code>, parses TOML frontmatter, chunks by headings (max 1500 chars),
+            generates 768-dimension embeddings via <code>gemini-embedding-001</code>, and stores everything
+            in <code>embeddings.db</code> as float32 BLOBs.
+          </div>
+        </section>
+
+        <!-- Architecture -->
+        <section id="architecture">
+          <h2>Architecture</h2>
+
+          <article class="card">
+            <header><h4>Dual Runtime</h4></header>
+            <p>The MCP tools run on <strong>Node.js</strong> (via xmcp's rspack bundler) using <code>better-sqlite3</code>.
+              The embedding script runs on <strong>Bun</strong> using <code>bun:sqlite</code>.
+              This split exists because rspack cannot bundle Bun-specific imports.</p>
+          </article>
+
+          <h3>Project Structure</h3>
+<pre><code>oat-mcp/
+  src/
+    tools/
+      search-oat-docs.ts        # Semantic search (Gemini API)
+      list-components.ts         # List all components (SQLite)
+      get-component-doc.ts       # Full doc by name (SQLite)
+      get-component-examples.ts  # Code examples by name (SQLite)
+    scripts/
+      generate-embeddings.ts     # Embedding pipeline (Bun + Gemini)
+  docs/                          # This documentation site
+  oat-library/                   # Cloned OAT docs (git-ignored)
+  embeddings.db                  # SQLite database (git-ignored)
+  xmcp.config.ts                 # xmcp framework config
+  package.json
+  .env                           # API keys (git-ignored)</code></pre>
+
+          <h3>Data Flow</h3>
+          <table>
+            <thead>
+              <tr><th>Stage</th><th>Input</th><th>Output</th><th>Runtime</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Embedding Generation</td>
+                <td>OAT markdown docs</td>
+                <td><code>embeddings.db</code></td>
+                <td>Bun + Gemini API</td>
+              </tr>
+              <tr>
+                <td>Semantic Search</td>
+                <td>User query</td>
+                <td>Ranked results</td>
+                <td>Node.js + Gemini API</td>
+              </tr>
+              <tr>
+                <td>Deterministic Lookup</td>
+                <td>Component name / filter</td>
+                <td>Docs / examples / list</td>
+                <td>Node.js (SQLite only)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Footer -->
+        <hr>
+        <footer style="padding: 1.5rem 0; text-align: center; opacity: 0.7;">
+          <p>Built with <a href="https://xmcp.dev">xmcp</a> &bull;
+            Styled with <a href="https://github.com/knadh/oat">OAT UI</a> &bull;
+            <a href="https://github.com/techsavvyash/oat-mcp">Source on GitHub</a></p>
+        </footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

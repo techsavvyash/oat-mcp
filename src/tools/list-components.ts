@@ -43,7 +43,6 @@ export default async function listComponents({
   }>;
   db.close();
 
-  // Deduplicate by title (multiple chunks per component)
   const seen = new Set<string>();
   const components = rows.filter((r) => {
     const key = r.title.toLowerCase();

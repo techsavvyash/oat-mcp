@@ -9,5 +9,6 @@
     "rootDir": "./src",
     "resolveJsonModule": true
   },
-  "include": ["xmcp-env.d.ts", "src/**/*.ts"]
+  "include": ["xmcp-env.d.ts", "src/**/*.ts"],
+  "exclude": ["src/scripts"]
 }
